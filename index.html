@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Instant Printing</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#171a21;--card:#212631;--line:#353c4b;--fg:#eceff4;--mut:#9aa4b5;--c:#35c3e8;--m:#f472b6;--y:#f2c94c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 'Bricolage Grotesque',system-ui,sans-serif}
+body::before{content:"";display:block;height:5px;background:linear-gradient(90deg,var(--c) 33%,var(--m) 33% 66%,var(--y) 66%)}
+main,header,nav{max-width:860px;margin:auto;padding:10px 14px}h1{margin:6px 0;font-weight:800}h2{font-size:18px;margin:22px 0 8px}
+nav{display:flex;gap:6px;overflow-x:auto}
+button,input,select{font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:8px 12px}
+button{cursor:pointer;white-space:nowrap}.on,.go{background:var(--c);border-color:var(--c);color:#08222b;font-weight:600}
+.row{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--line)}
+.row small{display:block;color:var(--mut)}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:10px 0}
+.stats div{background:var(--card);border-radius:8px;padding:10px;color:var(--mut)}.stats b{display:block;font-size:24px;color:var(--fg)}
+.due{color:var(--m)}.low{color:var(--y)!important}
+dialog{background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:10px;width:min(420px,94vw)}
+dialog input,dialog select{display:block;width:100%;margin:3px 0 10px;background:var(--bg)}
+
+/* refreshed look */
+body{background:radial-gradient(900px 420px at 50% -80px,#26304a,transparent) no-repeat,var(--bg);min-height:100vh}
+header{display:flex;align-items:center;gap:14px;padding-top:20px}
+.logo{position:relative;width:52px;height:52px;flex:none}
+.logo i{position:absolute;width:32px;height:40px;border-radius:7px;top:6px}
+.logo i:nth-child(1){left:2px;background:var(--y);transform:rotate(-14deg)}
+.logo i:nth-child(2){left:10px;background:var(--m);transform:rotate(-2deg)}
+.logo i:nth-child(3){left:18px;background:var(--c);transform:rotate(10deg)}
+h1{margin:0;font-size:30px;line-height:1.05}header small{color:var(--mut)}
+nav{background:#1d222d;border:1px solid var(--line);border-radius:14px;margin-top:8px;padding:6px;width:calc(100% - 20px)}
+nav button{border-color:transparent;background:none;border-radius:9px}nav button.on{background:var(--c)}
+button{border-radius:9px;transition:filter .15s}button:hover{filter:brightness(1.2)}button:focus-visible{outline:2px solid var(--y)}
+.go{padding:10px 18px}
+h2{font-size:20px;margin-top:28px}
+.stats{gap:12px;margin:16px 0}
+.stats div{background:linear-gradient(160deg,#293044,#212631);border:1px solid var(--line);border-top:3px solid var(--c);border-radius:12px;padding:14px}
+.stats div:nth-child(3n+2){border-top-color:var(--m)}.stats div:nth-child(3n){border-top-color:var(--y)}
+.stats b{font-size:28px}
+.row{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--c);border-radius:12px;padding:14px;margin:12px 0;align-items:center;box-shadow:0 6px 16px #0004}
+.row.colour{border-left-color:var(--m)}
+.name,.row [data-a=open]{font-size:18px;font-weight:800}
+dialog{border-radius:18px;padding:20px}
+.prints{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 12px}
+.col{border:2px solid var(--line);border-radius:14px;padding:10px;text-align:center}
+.col.active{border-color:var(--c)}
+.tile{display:block;position:relative;background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:8px;margin:8px 0;cursor:pointer}
+.tile span{display:block;font-size:22px}
+dialog .tile input{position:absolute;opacity:0;width:1px;margin:0}
+.tile:has(input:checked){border-color:#14b890;background:#17363a}
+.tile:has(input:focus-visible){outline:2px solid var(--y)}
+dialog .col input[type=number]{text-align:center;font-size:24px;margin:4px 0 0}
+.home{display:grid;gap:16px;max-width:420px;margin:48px auto}
+.home button{border-radius:999px;padding:20px;font-size:20px;font-weight:800}
+.home button+button{background:var(--m)!important;border-color:var(--m)!important}
+.subtabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 16px}
+.months{display:grid;grid-template-columns:auto 1fr auto;gap:8px;margin:6px 0 16px}
+.months select{text-align:center;font-weight:600}button:disabled{opacity:.35;cursor:default}
+.foot{display:flex;align-items:center;gap:6px}
+.cal{margin-left:auto;display:flex;align-items:center;gap:8px}.cal>span{position:relative;font-size:26px;line-height:1;padding:6px}
+dialog .cal input{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;opacity:0;cursor:pointer}
+.cal input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%}
+</style></head><body>
+<header><span class="logo" aria-hidden="true"><i></i><i></i><i></i></span><div><h1>Instant Printing</h1><small>by Araf</small></div></header><nav></nav><main>Loading…</main><dialog></dialog>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+/* ===== PUT YOUR DETAILS HERE ===== */
+const CONFIG={apiKey:"AIzaSyD0Eac3XMxSfIv7oknN_SLp6OirWwO3v5c",authDomain:"instant-printing.firebaseapp.com",projectId:"instant-printing",appId:"1:729386278806:web:0a69860ce2b1cf5a4547b7"};
+const OWNER="arafrahman308399@gmail.com";
+/* ================================= */
+firebase.initializeApp(CONFIG);
+const db=firebase.firestore(),$=s=>document.querySelector(s),main=$('main'),dlg=$('dialog');
+const TYPES={bw1:'B&W 1 side',bw2:'B&W both sides',c1:'Colour 1 side',c2:'Colour both sides'};
+const price=(t,p)=>t=='bw1'?2*p:t=='bw2'?2*Math.ceil(p/2):t=='c1'?3*p:4*Math.floor(p/2)+3*(p%2);
+const parts=o=>o.parts||[{type:o.type,pages:o.pages}];
+const unit=(o,f)=>sum(parts(o),f)*o.copies;
+const label=o=>parts(o).map(x=>`${TYPES[x.type]}: ${x.pages} pages`).join(' + ')+(o.copies>1?` × ${o.copies}`:'');
+const today=()=>new Date().toLocaleDateString('en-CA');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const sum=(a,f)=>a.reduce((t,x)=>t+(+f(x)||0),0),tk=n=>n+' tk';
+const hex=()=>[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,'0')).join('');
+const D={customers:[],orders:[],payments:[],expenses:[],waste:[],shares:[]};
+let tab='Home',cur=null,ready=new Set;
+const newest=a=>[...a].sort((x,y)=>(y.date||'').localeCompare(x.date||''));
+const cname=id=>D.customers.find(c=>c.id==id)?.name||'?';
+
+/* payments clear the oldest orders first; extra money stays as advance */
+function account(c){
+  const mine=D.payments.filter(p=>p.cid==c.id);
+  const paid=sum(mine,p=>p.amt),discount=sum(mine,p=>p.off);
+  let money=paid+discount;
+  const orders=D.orders.filter(o=>o.cid==c.id).sort((a,b)=>a.date.localeCompare(b.date)||a.at-b.at).map(o=>{
+    const got=Math.min(money,o.amt);money-=got;return{...o,got}});
+  return{name:c.name,orders:newest(orders),pays:newest(D.payments.filter(p=>p.cid==c.id)),
+    paid,discount,due:sum(orders,o=>o.amt-o.got),advance:money};
+}
+const status=o=>o.got>=o.amt?'Paid':o.got?`<span class="due">Part paid, ${tk(o.amt-o.got)} due</span>`:'<span class="due">Not paid</span>';
+const btns=(col,id)=>`<button data-a="edit" data-c="${col}" data-id="${id}">Edit</button> <button data-a="del" data-c="${col}" data-id="${id}">Delete</button>`;
+const row=(title,sub,right,act='',cls='')=>`<div class="row ${cls}"><div>${title}<small>${sub}</small></div><div>${right} ${act}</div></div>`;
+const orderRow=(o,admin)=>row(`<b class="name">${admin?esc(cname(o.cid)):'Order'}</b>`,`${o.date}, ${label(o)}${o.note?', '+esc(o.note):''}`,`<b>${tk(o.amt)}</b> ${'got'in o?status(o):''}`,admin?btns('orders',o.id):'',parts(o).some(x=>x.type[0]=='c')?'colour':'');
+const payRow=(p,admin)=>row(`<b class="name">${admin?esc(cname(p.cid)):'Payment'}</b>`,`${p.date}, ${esc(p.method)}${p.off?', discount '+tk(p.off):''}`,`<b>${tk(p.amt)}</b>`,admin?btns('payments',p.id):'');
+const list=(a,f,empty)=>a.map(f).join('')||`<p>${empty}</p>`;
+const stats=a=>`<div class="stats">${a.map(([l,v,k])=>`<div>${l}<b class="${k||''}">${v}</b></div>`).join('')}</div>`;
+const add=(c,label)=>`<button class="go" data-a="new" data-c="${c}">${label}</button>`;
+
+function stock(){
+  const buy=k=>sum(D.expenses.filter(e=>e.stock==k),e=>e.qty);
+  const colour=sum(D.orders,o=>unit(o,x=>x.type[0]=='c'?x.pages:0))+sum(D.waste,w=>w.colour);
+  const black=sum(D.orders,o=>unit(o,x=>x.type[0]=='b'?x.pages:0))+sum(D.waste,w=>w.black);
+  /* Epson 003 approximate page yields: black 4500, colour set 7500 */
+  return[['Black ink (approx. pages)',buy('black')*4500-black,500],['Colour ink (approx. pages)',buy('colour')*7500-colour,500]].map(([l,v,min])=>[l,v,v<min?'low':'']);
+}
+
+let sub='Orders';
+const history_={
+Orders:()=>add('orders','New order')+stats([["Today's orders",D.orders.filter(o=>o.date==today()).length],["Today's sales",tk(sum(D.orders.filter(o=>o.date==today()),o=>o.amt)-sum(D.payments.filter(p=>p.date==today()),p=>p.off))]])+list(D.customers.flatMap(c=>account(c).orders).sort((a,b)=>b.date.localeCompare(a.date)),o=>orderRow(o,1),'No orders yet.'),
+Payments:()=>add('payments','Add payment')+list(newest(D.payments),p=>payRow(p,1),'No payments yet.')
+};
+
+let month=today().slice(0,7); /* '' means all time */
+const inMonth=a=>month?a.filter(x=>x.date.startsWith(month)):a;
+const monthName=m=>new Date(m+'-01T00:00').toLocaleString('en',{month:'long',year:'numeric'});
+function monthBar(){
+  const all=[...new Set([today().slice(0,7),...[...D.orders,...D.payments,...D.expenses,...D.waste].map(x=>x.date.slice(0,7))])].sort().reverse();
+  const i=all.indexOf(month),arrow=(m,t,l)=>`<button data-a="month" data-id="${m||''}" aria-label="${l}" ${month&&m?'':'disabled'}>${t}</button>`;
+  return`<div class="months">${arrow(all[i+1],'◀','Older month')}<select id="month"><option value="">All time</option>${all.map(m=>`<option value="${m}" ${m==month?'selected':''}>${monthName(m)}</option>`).join('')}</select>${arrow(all[i-1],'▶','Newer month')}</div>`;
+}
+
+const views={
+Home:()=>`<div class="home">${add('orders','➕ New order')}${add('payments','💵 Add payment')}</div>`,
+Customers(){
+  const c=D.customers.find(c=>c.id==cur);
+  if(!c)return add('customers','New customer')+stats([['Total due',tk(sum(D.customers.map(account),a=>a.due)),'due']])+list(D.customers,c=>{const a=account(c);return row(`<button data-a="open" data-id="${c.id}">${esc(c.name)}</button>`,`${a.orders.length} orders`,a.due?`<span class="due">${tk(a.due)} due</span>`:`${tk(a.advance)} advance`)},'No customers yet.');
+  const a=account(c);
+  return`<button data-a="open">Back</button> <button data-a="link" data-id="${c.token}">Copy personal link</button> ${btns('customers',c.id)}<h2>${esc(c.name)}</h2>`+
+  stats([['Total ordered',tk(sum(a.orders,o=>o.amt)-a.discount)],['Discount given',tk(a.discount)],['Total paid',tk(a.paid)],['Due',tk(a.due),'due'],['Advance',tk(a.advance)]])+
+  add('orders','New order')+' '+add('payments','Add payment')+' '+(a.due?add('clear','Clear due'):'')+'<h2>Orders</h2>'+list(a.orders,o=>orderRow(o,1),'No orders yet.')+'<h2>Payments</h2>'+list(a.pays,p=>payRow(p,1),'No payments yet.');
+},
+History:()=>`<div class="subtabs">${Object.keys(history_).map(k=>`<button data-a="sub" data-id="${k}" class="${k==sub?'on':''}">${k}</button>`).join('')}</div>`+history_[sub](),
+Expenses(){
+  const ex=inMonth(D.expenses),w=inMonth(D.waste);
+  return monthBar()+add('expenses','Add expense')+' '+add('waste','Record waste')+
+  stats([['Expenses',tk(sum(ex,e=>e.amt))],['Paper used (sheets)',sum(inMonth(D.orders),o=>o.sheets)+sum(w,x=>x.sheets)],['Wasted sheets',sum(w,x=>x.sheets)]])+
+  list(newest(ex),e=>row(esc(e.name),e.date+(e.stock?`, added ${e.qty} ${e.stock=='paper'?'sheets':e.stock+' ink'}`:''),tk(e.amt),btns('expenses',e.id)),'No expenses in this period.')+
+  '<h2>Wasted pages</h2>'+list(newest(w),x=>row(esc(x.note||'Waste'),x.date,`${x.sheets} sheets`,btns('waste',x.id)),'No waste in this period.');
+},
+Reports(){
+  const o=inMonth(D.orders),pay=inMonth(D.payments),w=inMonth(D.waste);
+  const off=sum(pay,p=>p.off),r=sum(pay,p=>p.amt),e=sum(inMonth(D.expenses),x=>x.amt);
+  const pages=k=>sum(o,x=>unit(x,y=>y.type.startsWith(k)?y.pages:0));
+  return monthBar()+stats([['Sales',tk(sum(o,x=>x.amt)-off)],['Money received',tk(r)],['Expenses',tk(e)],['Profit (received − expenses)',tk(r-e),r<e?'due':''],['Discount given',tk(off)],['Orders',o.length],['B&W pages',pages('bw')],['Colour pages',pages('c')],['Paper used (sheets)',sum(o,x=>x.sheets)+sum(w,x=>x.sheets)]])+
+  (month?'':'<h2>Ink left now</h2>'+stats(stock()))+'<button class="go" data-a="excel">Download Excel backup</button>';
+}};
+
+function render(){
+  $('nav').innerHTML=Object.keys(views).map(k=>`<button data-a="tab" data-id="${k}" class="${k==tab?'on':''}">${k}</button>`).join('');
+  main.innerHTML=views[tab]();
+}
+
+/* form fields: [key, label, type, options] */
+const who=()=>['cid','Customer','select',Object.fromEntries(D.customers.map(c=>[c.id,c.name]))];
+const date=['date','Date','date'];
+const FORMS={
+  customers:()=>[['name','Name']],
+  orders:()=>[['cust','Customer name','cust'],['','','prints'],['now','Paid now (tk)','number']],
+  payments:()=>[who(),['amt','Amount (tk)','number'],date,['method','Method','select',{Cash:'Cash',bKash:'bKash',Nagad:'Nagad',Rocket:'Rocket',Bank:'Bank',Other:'Other'}]],
+  expenses:()=>[['name','What did you spend on?'],['amt','Amount (tk)','number'],date,['stock','Adds to stock','select',{'':'Nothing',black:'Black ink (enter bottles)',colour:'Colour ink (enter sets of 3)'}],['qty','Quantity added','number']],
+  waste:()=>[['sheets','Sheets wasted','number'],['black','Black pages printed on them','number'],['colour','Colour pages printed on them','number'],date,['note','Reason']]
+};
+const KINDS=[['bw','📄 B&W'],['c','🎨 Colour']];
+const tile=(k,v,icon,text,on)=>`<label class="tile"><input type="radio" name="${k}_side" value="${v}" ${on?'checked':''}><span>${icon}</span>${text}</label>`;
+function picker(old){
+  const list=old.type?parts(old):[];
+  return`<div class="prints">${KINDS.map(([k,title])=>{
+    const x=list.find(x=>x.type.startsWith(k)),both=x?.type.endsWith('2');
+    return`<div class="col"><b>${title}</b>${tile(k,1,'📄','One side',!both)}${tile(k,2,'📑','Both sides',both)}Pages<input name="${k}_pages" type="number" min="0" step="1" inputmode="numeric" value="${(x?.pages||0)*(old.copies||1)}" onfocus="this.select()"></div>`}).join('')}</div>`;
+}
+const picked=f=>KINDS.map(([k])=>({type:k+f[k+'_side'].value,pages:+f[k+'_pages'].value||0}));
+function form(col,id){
+  const clearing=col=='clear';
+  if(clearing)col='payments';
+  const due=clearing?account(D.customers.find(c=>c.id==cur)).due:0;
+  const old=D[col].find(x=>x.id==id)||{date:today(),copies:1,cid:cur};
+  const fields=FORMS[col]().filter(f=>!(id&&f[0]=='now')&&!(clearing&&f[0]=='cid'));
+  dlg.innerHTML=`<form>${clearing?`<h2>Clear due: ${tk(due)}</h2>`:''}${fields.map(([k,l,t='text',o])=>t=='prints'?picker(old):t=='cust'?`<label>${l}<input name="cust" list="names" autocomplete="off" placeholder="Search or type a new name" value="${esc(D.customers.find(c=>c.id==old.cid)?.name)}" required></label><datalist id="names">${D.customers.map(c=>`<option value="${esc(c.name)}">`).join('')}</datalist>`:`<label>${l}${t=='select'?`<select name="${k}">${k=='cid'?'<option value="">Choose</option>':''}${Object.entries(o).map(([v,n])=>`<option value="${v}" ${old[k]==v?'selected':''}>${esc(n)}</option>`).join('')}</select>`:`<input name="${k}" type="${t}" ${t=='number'?'min="0" step="1"':''} value="${esc(old[k])}" ${['name','pages','copies','amt','date','sheets'].includes(k)?'required':''}>`}</label>`).join('')}<p id="total"></p><div class="foot"><button class="go">Save</button> <button type="button" data-a="close">Cancel</button>${col=='orders'?`<span class="cal"><small></small><span>📅<input type="date" name="date" value="${esc(old.date)}" aria-label="Change date"></span></span>`:''}</div></form>`;
+  const f=dlg.querySelector('form');
+  const d=f.querySelector('.cal input');
+  if(d)d.onclick=()=>{try{d.showPicker()}catch{}};
+  f.oninput=()=>{
+    if(d)f.querySelector('.cal small').textContent=d.value&&d.value!=today()?d.value:'';
+    if(clearing){$('#total').textContent=f.amt.value?'Discount: '+tk(Math.max(0,due-f.amt.value)):'';return}
+    if(col!='orders')return;
+    const x=picked(f),none=!x.some(p=>p.pages);
+    f.querySelectorAll('.col').forEach((el,i)=>el.classList.toggle('active',x[i].pages>0||(none&&i==0)));
+    $('#total').textContent='Total: '+tk(sum(x,p=>price(p.type,p.pages)));
+  };
+  f.oninput();
+  f.onsubmit=e=>{
+    e.preventDefault();
+    const v=Object.fromEntries(new FormData(f));
+    for(const k of['copies','amt','qty','now','sheets','black','colour'])if(k in v&&!(col=='expenses'&&k=='colour'))v[k]=+v[k]||0;
+    const put=(c,i,d)=>db.collection(c).doc(i).set(d,{merge:true}).catch(err=>alert(err.message));
+    const newId=()=>db.collection('x').doc().id;
+    if(col=='orders'){
+      v.parts=picked(f).filter(p=>p.pages>0);
+      if(!v.parts.length)return alert('Enter the pages for B&W or colour.');
+      for(const[k]of KINDS){delete v[k+'_side'];delete v[k+'_pages']}
+      v.copies=1;v.type=v.parts[0].type;v.pages=sum(v.parts,p=>p.pages);
+    }
+    if(col=='orders'){
+      v.date=v.date||old.date||today();
+      const clean=n=>String(n).trim().replace(/\s+/g,' '),name=clean(v.cust);
+      if(!name)return alert('Type a customer name.');
+      const found=D.customers.find(c=>clean(c.name).toLowerCase()==name.toLowerCase());
+      v.cid=found?found.id:newId();
+      if(!found)put('customers',v.cid,{name,token:hex()});
+      delete v.cust;
+    }
+    if(clearing){v.cid=cur;v.off=Math.max(0,due-v.amt)}
+    else if(old.off)v.off=Math.max(0,old.amt+old.off-v.amt);
+    if('cid'in v&&!v.cid)return alert('Choose a customer.');
+    const now=v.now;delete v.now;
+    if(col=='orders'){v.amt=unit(v,p=>price(p.type,p.pages));v.sheets=unit(v,p=>p.type.endsWith('2')?Math.ceil(p.pages/2):p.pages);v.at=old.at||Date.now()}
+    if(col=='customers'&&!id)v.token=hex();
+    put(col,id||newId(),v);
+    if(now)put('payments',newId(),{cid:v.cid,amt:now,date:v.date,method:'Cash'});
+    dlg.close();
+  };
+  dlg.showModal();
+}
+
+function excel(){
+  const wb=XLSX.utils.book_new();
+  for(const c of['customers','orders','payments','expenses','waste']){
+    const rows=D[c].map(({id,token,at,cid,parts:ps,...x})=>ps?{customer:cname(cid),prints:label({...x,parts:ps}),...x}:cid?{customer:cname(cid),...x}:x);
+    XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(rows),c);
+  }
+  XLSX.writeFile(wb,`instant-printing-${today()}.xlsx`);
+}
+
+/* keep each customer's read-only copy up to date */
+function sync(){
+  if(ready.size<6)return;
+  for(const c of D.customers){
+    const j=JSON.stringify(account(c),['name','orders','parts','pays','paid','discount','off','due','advance','date','type','pages','copies','note','amt','got','method']);
+    if(D.shares.find(s=>s.id==c.token)?.j!==j)db.collection('shares').doc(c.token).set({j});
+  }
+}
+
+document.onchange=e=>{if(e.target.id=='month'){month=e.target.value;render()}};
+document.onclick=e=>{
+  const b=e.target.closest('[data-a]');if(!b)return;
+  const{a,c,id}=b.dataset;
+  if(a=='tab'){tab=id;cur=null;render()}
+  if(a=='sub'){sub=id;render()}
+  if(a=='month'){month=id;render()}
+  if(a=='open'){cur=id;render()}
+  if(a=='new')form(c);
+  if(a=='edit')form(c,id);
+  if(a=='close')dlg.close();
+  if(a=='excel')excel();
+  if(a=='link')prompt('Send this link to the customer:',location.href.split('#')[0]+'#c='+id);
+  if(a=='login')firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(err=>alert(err.message));
+  if(a=='del'){
+    const x=D[c].find(x=>x.id==id);
+    if(c=='customers'&&[...D.orders,...D.payments].some(r=>r.cid==id))return alert('Delete this customer’s orders and payments first.');
+    if(!confirm('Delete this record?'))return;
+    if(c=='customers'){db.collection('shares').doc(x.token).delete();cur=null}
+    db.collection(c).doc(id).delete();
+  }
+};
+
+const link=location.hash.match(/^#c=([a-f0-9]{32})$/);
+window.onhashchange=()=>location.reload();
+if(link){
+  db.collection('shares').doc(link[1]).onSnapshot(s=>{
+    if(!s.exists)return main.textContent='This link does not work. Ask for a new one.';
+    const a=JSON.parse(s.data().j);
+    main.innerHTML=`<h2>${esc(a.name)}</h2>`+stats([['Due',tk(a.due),'due'],['Advance',tk(a.advance)],['Total paid',tk(a.paid)]])+'<h2>Your orders</h2>'+list(a.orders,o=>orderRow(o),'No orders yet.')+'<h2>Your payments</h2>'+list(a.pays,p=>payRow(p),'No payments yet.');
+  },()=>main.textContent='Could not load. Check your internet and reload.');
+}else firebase.auth().onAuthStateChanged(u=>{
+  if(!u||u.email!=OWNER){main.innerHTML=`<p>${u?'This account is not the owner.':'Owner sign in'}</p><button class="go" data-a="login">Sign in with Google</button>`;return}
+  for(const c in D)db.collection(c).onSnapshot(s=>{
+    D[c]=s.docs.map(d=>({id:d.id,...d.data()}));if(c=='customers')D[c].sort((x,y)=>x.name.localeCompare(y.name,'en',{sensitivity:'base'}));ready.add(c);
+    if(ready.size==6){render();sync()}
+  },err=>main.textContent=err.message);
+});
+</script></body></html>
